@@ -1,11 +1,14 @@
-# Мод трафарета (худошка) для FreakRating
+# Мод: трафарет (худошка)
 
 Оригинальный userscript `freakrating-stencil.user.js`.
 
-## Установка
+## Как поставить
 
-1. Установи чистый лаунчер: https://github.com/dhshfhd2-bot/FreakRating-Launcher
-2. Скопируй файл `mods/stencil.js` в папку `mods` рядом с `FreakRating.exe`.
-3. Перезапусти лаунчер.
+1. Скачай файл `mods/stencil.js`.
+2. Положи его в папку `mods` рядом со `start.bat`:
+   ```
+   FreakRating-Client-Mods\mods\stencil.js
+   ```
+3. Перезапусти `start.bat`.
 
-Ссылка на оригинальный лаунчер: https://github.com/Egorrko/freakrating-client
+Чтобы удалить — удали `stencil.js` из папки `mods`.
