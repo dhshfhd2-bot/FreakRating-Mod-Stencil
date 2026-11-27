@@ -1,21 +1,20 @@
-# Трафарет (худошка) для FreakRating
+# Художка / трафарет
 
-Мод показывает трафарет в комнате «Художка». Горячие клавиши: **Shift+Y** — панель, **Shift+T** — показать/скрыть, **Shift+H** — поставить.
+Shift+Y — панель, Shift+T — показать, Shift+H — поставить.
 
-## Файлы
+## Все файлы мода
 
-| Файл | Куда положить |
+| Файл в репозитории | Куда ставить |
 |---|---|
-| `mods/freakrating-stencil.user.js` | в папку `mods` рядом со `start.bat`, **имя менять нельзя** |
+| `mods/freakrating-stencil.user.js` | `FreakRating-Clean\mods\freakrating-stencil.user.js` (имя менять нельзя) |
+| `client/src/main/main.ts` | исходник клиента: IPC `fc:stencil-source` |
+| `client/src/preload/preload.ts` | исходник клиента: раннее внедрение до скриптов игры (иначе Shift+Y гасится игрой) |
 
-Клиент должен уметь внедрять трафарет до скриптов игры (иначе Shift+Y гасится игрой). В сборке `FreakRating-Clean` это уже сделано через `fc:stencil-source` в `main.ts` и ранний `webFrame.executeJavaScript` в `preload.ts`.
+## Простая установка
 
-## Установка
+Скачай `freakrating-stencil.user.js`, положи в `mods`, запусти `start.bat`.
+В чистой сборке раннее внедрение уже настроено.
 
-1. Скачай `mods/freakrating-stencil.user.js`.
-2. Положи в `FreakRating-Clean\mods\freakrating-stencil.user.js`.
-3. Запусти `start.bat`.
+Проверка: `mods\_inject.log` → `FRStencil=true`.
 
-Лог внедрения: `mods\_inject.log`, строка `FRStencil=true` означает, что мод активен.
-
-Оригинал мода: https://github.com/Dm5Xia9/freakrating-pixel
+Оригинал: https://github.com/Dm5Xia9/freakrating-pixel
