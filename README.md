@@ -1,14 +1,21 @@
-# Мод: трафарет (худошка)
+# Трафарет (худошка) для FreakRating
 
-Оригинальный userscript `freakrating-stencil.user.js`.
+Мод показывает трафарет в комнате «Художка». Горячие клавиши: **Shift+Y** — панель, **Shift+T** — показать/скрыть, **Shift+H** — поставить.
 
-## Как поставить
+## Файлы
 
-1. Скачай файл `mods/stencil.js`.
-2. Положи его в папку `mods` рядом со `start.bat`:
-   ```
-   FreakRating-Client-Mods\mods\stencil.js
-   ```
-3. Перезапусти `start.bat`.
+| Файл | Куда положить |
+|---|---|
+| `mods/freakrating-stencil.user.js` | в папку `mods` рядом со `start.bat`, **имя менять нельзя** |
 
-Чтобы удалить — удали `stencil.js` из папки `mods`.
+Клиент должен уметь внедрять трафарет до скриптов игры (иначе Shift+Y гасится игрой). В сборке `FreakRating-Clean` это уже сделано через `fc:stencil-source` в `main.ts` и ранний `webFrame.executeJavaScript` в `preload.ts`.
+
+## Установка
+
+1. Скачай `mods/freakrating-stencil.user.js`.
+2. Положи в `FreakRating-Clean\mods\freakrating-stencil.user.js`.
+3. Запусти `start.bat`.
+
+Лог внедрения: `mods\_inject.log`, строка `FRStencil=true` означает, что мод активен.
+
+Оригинал мода: https://github.com/Dm5Xia9/freakrating-pixel
