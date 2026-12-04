@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FreakRating Stencil
 // @namespace    https://github.com/Dm5Xia9/freakrating-pixel
-// @version      0.1.1
+// @version      0.1.2
 // @description  Трафарет для пиксель-баттла в комнате «Художка»: картинка на полу, подсказка цвета, прогресс и стрелка к работе.
 // @match        https://freakrating.lol/*
 // @grant        none
@@ -318,7 +318,7 @@
   'use strict';
   const C = window.FRStencilCore;
   // mod-loader может впрыснуть скрипт второй раз, пока движок не готов.
-  // Не перезапускаем уже созданный UI — иначе панель Shift+Y закрывается сама.
+  // Не перезапускаем уже созданный UI — иначе панель Shift+M закрывается сама.
   if (window.FRStencil) return;
 
   const STORE = 'frstencil:v1';
@@ -849,7 +849,7 @@ kbd{background:#2a2541;border:1px solid #453e63;border-radius:3px;padding:0 4px;
 <div class="hint"></div>
 <div class="toast"></div>
 <section class="panel" style="pointer-events:auto">
-  <h2>Трафарет <button class="x" data-a="close" title="Закрыть (Shift+Y)">✕</button></h2>
+  <h2>Трафарет <button class="x" data-a="close" title="Закрыть (Shift+M)">✕</button></h2>
   <div class="row"><select class="list"></select><button data-a="del" class="danger" title="Удалить">🗑</button></div>
   <div class="cur">
     <div class="row"><input type="text" class="name" maxlength="60" placeholder="Название"></div>
@@ -875,7 +875,7 @@ kbd{background:#2a2541;border:1px solid #453e63;border-radius:3px;padding:0 4px;
   <div class="row"><label><input type="checkbox" data-k="arrow">Стрелка к ближайшей клетке</label></div>
   <div class="row"><label><input type="checkbox" data-k="showDone">Отмечать готовые клетки</label></div>
   <div class="row">Прозрачность <input type="range" min="0.2" max="1" step="0.05" data-k="opacity"></div>
-  <div class="keys"><kbd>Shift+Y</kbd> панель · <kbd>Shift+T</kbd> показ · <kbd>Shift+H</kbd> поставить</div>
+  <div class="keys"><kbd>Shift+M</kbd> панель · <kbd>Shift+T</kbd> показ · <kbd>Shift+H</kbd> поставить</div>
 </section>`;
     const $ = s => root.querySelector(s);
     const panel = $('.panel'), bar = $('.bar'), hintEl = $('.hint'), toastEl = $('.toast');
@@ -1091,7 +1091,7 @@ kbd{background:#2a2541;border:1px solid #453e63;border-radius:3px;padding:0 4px;
       return true;
     }
     if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat || editable(t)) return false;
-    if (e.code === 'KeyY') ui.setPanel(!ui.panelOpen);
+    if (e.code === 'KeyM') ui.setPanel(!ui.panelOpen);
     else if (e.code === 'KeyT') {   // игра открывает чат на KeyT даже с Shift — гасим раньше неё
       if (!att) { ui.toast('Сначала зайди в «Художку»', false); return false; }
       state.visible = !state.visible; persist(); ui.update();
