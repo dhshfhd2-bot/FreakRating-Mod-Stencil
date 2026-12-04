@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FreakRating Stencil
 // @namespace    https://github.com/Dm5Xia9/freakrating-pixel
-// @version      0.1.0
+// @version      0.1.1
 // @description  Трафарет для пиксель-баттла в комнате «Художка»: картинка на полу, подсказка цвета, прогресс и стрелка к работе.
 // @match        https://freakrating.lol/*
 // @grant        none
@@ -352,7 +352,8 @@
 
   // ---------- Подключение к движку мира ----------
   async function findEngineUrl() {
-    const re = /\/assets\/engine-[\w-]+\.js/;
+    // После обновления движка имя хэша/формата может отличаться — ищем широко.
+    const re = /\/assets\/engine-[\w.-]+\.js/;
     const fromPerf = performance.getEntriesByType('resource').map(e => e.name).find(n => re.test(n));
     if (fromPerf) return fromPerf;
     const link = [...document.querySelectorAll('link[rel=modulepreload],script[src]')].map(l => l.href || l.src).find(u => re.test(u || ''));
@@ -362,10 +363,10 @@
     const app = [...document.scripts].map(s => s.src).find(src => /\/assets\/app-/.test(src));
     if (!app) return null;
     const appText = await (await fetch(app)).text();
-    const worldPath = appText.match(/assets\/WorldPage-[\w-]+\.js/)?.[0];
+    const worldPath = appText.match(/assets\/[A-Za-z0-9_-]*WorldPage[A-Za-z0-9_-]*\.js/)?.[0];
     if (!worldPath) return null;
     const worldText = await (await fetch(new URL('/' + worldPath, location.origin))).text();
-    const enginePath = worldText.match(/assets\/engine-[\w-]+\.js/)?.[0];
+    const enginePath = worldText.match(/assets\/engine-[\w.-]+\.js/)?.[0];
     return enginePath ? new URL('/' + enginePath, location.origin).href : null;
   }
 
@@ -377,13 +378,18 @@
     if (!url) { installTimer = setTimeout(install, 2000); return; }
     try {
       const mod = await import(url);
-      const WE = mod.WorldEngine || Object.values(mod).find(v => typeof v === 'function' && v.prototype?.renderScene);
+      // После обновления движка имена экспортов могли смениться: собираем кандидатов
+      // (прямые имена + значения модуля) и ищем класс с методом рендера.
+      const named = [mod.WorldEngine, mod.World, mod.Engine, mod.default?.WorldEngine, mod.default?.World, mod.default?.Engine].filter(v => typeof v === 'function');
+      const pool = [...named, ...Object.values(mod).filter(v => typeof v === 'function')];
+      const WE = pool.find(v => v.prototype?.renderScene) || pool.find(v => v.prototype?.render);
       const proto = WE?.prototype;
-      if (!proto?.renderScene) throw new Error('нет WorldEngine.renderScene');
+      const method = proto?.renderScene ? 'renderScene' : (proto?.render ? 'render' : null);
+      if (!proto || !method) throw new Error('не нашли метод рендера у движка');
       if (!proto.__frStencilOrig) {
-        const orig = proto.renderScene;
+        const orig = proto[method];
         proto.__frStencilOrig = orig;
-        proto.renderScene = function (...args) {
+        proto[method] = function (...args) {
           try { window.__frStencilFrame?.(this); } catch (e) { warnOnce(String(e?.message), 'кадр', e); }
           return orig.apply(this, args);
         };
@@ -400,8 +406,11 @@
   function findThree(room, engine) {
     let mesh = null, dataTex = null, anyTex = null;
     const visit = o => {
-      if (!mesh && o.isMesh && o.geometry?.type === 'PlaneGeometry' && o.material?.type === 'MeshBasicMaterial') mesh = o;
-      const map = o.material?.map;
+      const geom = o?.geometry, mat = o?.material;
+      const isPlane = !!geom && (geom.type === 'PlaneGeometry' || (typeof geom.type === 'string' && geom.type.toLowerCase().includes('plane')));
+      const textured = !!mat && (mat.map || mat.type === 'MeshBasicMaterial');
+      if (!mesh && o?.isMesh && isPlane && textured) mesh = o;
+      const map = mat?.map;
       if (map) { if (map.isDataTexture && !dataTex) dataTex = map; anyTex ||= map; }
     };
     for (const t of room.layer.tiles.values()) { visit(t.mesh); break; }
@@ -509,7 +518,7 @@
   function onFrame(engine) {
     if (destroyed) return;
     const room = engine.room;
-    const art = room && room.rules?.cells_url && room.layer && room.frame ? room : null;
+    const art = room && room.rules && (room.rules.cells_url || room.rules.cellsUrl) && room.layer && room.frame ? room : null;
     if (att && (att.room !== art || att.layer !== art?.layer)) detach();
     if (!att && art) {
       const now = performance.now();
@@ -1083,10 +1092,14 @@ kbd{background:#2a2541;border:1px solid #453e63;border-radius:3px;padding:0 4px;
     }
     if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat || editable(t)) return false;
     if (e.code === 'KeyY') ui.setPanel(!ui.panelOpen);
-    else if (e.code === 'KeyT' && att) {   // игра открывает чат на KeyT даже с Shift — гасим раньше неё
+    else if (e.code === 'KeyT') {   // игра открывает чат на KeyT даже с Shift — гасим раньше неё
+      if (!att) { ui.toast('Сначала зайди в «Художку»', false); return false; }
       state.visible = !state.visible; persist(); ui.update();
       gameToast(state.visible ? 'Трафарет показан' : 'Трафарет скрыт', 'info', 1.6);
-    } else if (e.code === 'KeyH' && att) startPlacing();
+    } else if (e.code === 'KeyH') {
+      if (!att) { ui.toast('Зайди в «Художку» и выбери трафарет', false); return false; }
+      startPlacing();
+    }
     else return false;
     e.preventDefault(); e.stopImmediatePropagation();
     return true;
